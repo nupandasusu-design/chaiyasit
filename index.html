@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ชัยสิทธิ์การช่าง - ชุดเอกสารการเงิน</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f766e;--gd:#134e4a;--gl:#ecfdf5;--gm:#99f6e4;--bg:#f1f5f4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+input,textarea,select{font-size:16px;background:#fff;color:#1e293b}
+.tab{border:2px solid #cbd5e1;background:#fff}.tab.on{background:var(--g);border-color:var(--g);color:#fff}
+.paper{width:210mm;min-height:297mm;padding:12mm;background:#fff;box-sizing:border-box;font-size:13px;display:flex;flex-direction:column}
+.pill{background:var(--g);color:#fff}.box{background:var(--gl);border:1px solid var(--gm);border-radius:10px}
+.th{background:var(--gd);color:#fff}
+@media print{body{background:#fff}.no-print{display:none!important}.wrap{overflow:visible!important}.paper{box-shadow:none!important;margin:0!important}@page{size:A4;margin:0}}
+</style>
+</head>
+<body class="pb-16">
+<header class="no-print sticky top-0 z-30 text-white shadow" style="background:var(--gd)">
+ <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center gap-2">
+  <div><h1 class="font-extrabold text-lg leading-tight">ชัยสิทธิ์การช่าง</h1><p class="text-xs text-teal-200">ชุดเอกสารการเงิน • ข้อมูลเดียว ใช้ได้ทุกใบ</p></div>
+  <div class="flex gap-2"><button onclick="exportData()" class="bg-white/15 px-3 py-2 rounded-lg text-xs font-bold">⬇️ สำรอง</button><label class="bg-white/15 px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">⬆️ กู้คืน<input type="file" accept=".json" class="hidden" onchange="importData(event)"></label></div>
+ </div>
+</header>
+<main class="max-w-6xl mx-auto px-4 pt-4">
+ <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+  <button id="t-QT" onclick="setT('QT')" class="tab py-3 rounded-xl font-bold">📄 ใบเสนอราคา</button>
+  <button id="t-DN" onclick="setT('DN')" class="tab py-3 rounded-xl font-bold">🚚 ใบส่งของ</button>
+  <button id="t-BN" onclick="setT('BN')" class="tab py-3 rounded-xl font-bold">🧾 ใบวางบิล</button>
+  <button id="t-RC" onclick="setT('RC')" class="tab py-3 rounded-xl font-bold">✅ ใบเสร็จรับเงิน</button>
+ </div>
+ <div class="grid lg:grid-cols-[400px_1fr] gap-4 items-start">
+  <section class="no-print space-y-3">
+   <div class="bg-white rounded-2xl border p-4 space-y-2">
+    <p class="font-bold" style="color:var(--g)">ข้อมูลเอกสาร (กรอกครั้งเดียว ตามไปทุกใบ)</p>
+    <div class="grid grid-cols-2 gap-2"><input data-k="no" placeholder="เลขที่เอกสาร" class="p-2.5 border rounded-lg"><input data-k="date" type="date" class="p-2.5 border rounded-lg"></div>
+    <input data-k="cust" placeholder="ชื่อลูกค้า / ผู้ใช้บริการ" class="w-full p-2.5 border rounded-lg">
+    <input data-k="addr" placeholder="ที่อยู่ลูกค้า" class="w-full p-2.5 border rounded-lg">
+    <div class="grid grid-cols-2 gap-2"><input data-k="tel" inputmode="tel" placeholder="โทร" class="p-2.5 border rounded-lg"><input data-k="site" placeholder="งาน / สถานที่" class="p-2.5 border rounded-lg"></div>
+   </div>
+   <div class="bg-white rounded-2xl border p-4">
+    <div class="flex justify-between items-center mb-2"><p class="font-bold" style="color:var(--g)">รายการสินค้า / บริการ</p><button onclick="addItem()" class="pill text-sm font-bold px-3 py-1.5 rounded-lg">+ เพิ่ม</button></div>
+    <div id="items" class="space-y-2"></div>
+    <label class="block text-sm mt-3">ส่วนลดรวม (บาท)<input data-k="disc" type="number" min="0" inputmode="decimal" class="w-full p-2.5 border rounded-lg"></label>
+   </div>
+   <div class="bg-white rounded-2xl border p-4 space-y-2">
+    <p class="font-bold" style="color:var(--g)">เฉพาะใบนี้ <span id="curName" class="text-slate-500 font-normal"></span></p>
+    <div id="x-QT"><label class="text-sm">ยืนราคา (วัน)<input data-k="valid" type="number" inputmode="numeric" class="w-full p-2.5 border rounded-lg"></label></div>
+    <div id="x-DN"><label class="text-sm">ผู้รับของ<input data-k="recv" class="w-full p-2.5 border rounded-lg"></label></div>
+    <div id="x-BN"><label class="text-sm">วันครบกำหนดชำระ<input data-k="due" type="date" class="w-full p-2.5 border rounded-lg"></label></div>
+    <div id="x-RC"><label class="text-sm">ชำระโดย<select data-k="payBy" class="w-full p-2.5 border rounded-lg"><option>เงินสด</option><option>โอนเงิน</option><option>เช็ค</option></select></label></div>
+    <textarea data-k="note" rows="3" placeholder="หมายเหตุ เช่น มัดจำ 50% รับประกันงาน 1 ปี" class="w-full p-2.5 border rounded-lg"></textarea>
+   </div>
+   <div class="grid grid-cols-2 gap-2">
+    <button onclick="save()" class="pill font-bold py-3 rounded-xl">💾 บันทึกงานนี้</button>
+    <button onclick="doPrint()" class="bg-slate-800 text-white font-bold py-3 rounded-xl">🖨️ พิมพ์ / PDF</button>
+    <button onclick="newJob()" class="col-span-2 bg-white border-2 font-bold py-2.5 rounded-xl" style="border-color:var(--g);color:var(--g)">+ เริ่มงานใหม่</button>
+   </div>
+   <div class="bg-white rounded-2xl border p-4"><p class="font-bold mb-2" style="color:var(--g)">งานที่บันทึกไว้ <span id="cnt" class="text-slate-400 font-normal"></span></p><div id="hist" class="space-y-2 max-h-64 overflow-y-auto"></div></div>
+  </section>
+  <section class="wrap overflow-x-auto"><div id="paper" class="paper shadow-lg rounded"></div></section>
+ </div>
+</main>
+<div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-full hidden z-50"></div>
+<script>
+const SHOP={name:'ชัยสิทธิ์การช่าง',by:'โดย กัมพล เจนจุพร',addr:'9/4 ถ.มหาราช ต.ประจวบคีรีขันธ์ จ.ประจวบคีรีขันธ์',tel:'063 456 4249'};
+const TY={QT:['ใบเสนอราคา','QT'],DN:['ใบส่งของ','DN'],BN:['ใบวางบิล','BN'],RC:['ใบเสร็จรับเงิน','RC']};
+const $=id=>document.getElementById(id);
+let S={docs:[],seq:0},T='QT',J=blank();
+function blank(){return{id:null,no:'',date:new Date().toISOString().slice(0,10),cust:'',addr:'',tel:'',site:'',disc:'',note:'',valid:'30',recv:'',due:'',payBy:'เงินสด',items:[{d:'',q:1,u:'งาน',p:''}]}}
+function nextNo(){const y=new Date().getFullYear()+543;return y+'-'+String(S.seq+1).padStart(3,'0')}
+function persist(){try{localStorage.setItem('chaisit_v1',JSON.stringify(S));return true}catch(e){toast('พื้นที่เก็บข้อมูลเต็ม');return false}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),m.length>40?7000:2400)}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(+n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function thDate(v){return v?new Date(v+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'}):''}
+function bahtText(n){n=Math.round(n*100)/100;if(!n)return 'ศูนย์บาทถ้วน';const nm=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],pl=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+ const rd=s=>{let o='';const L=s.length;for(let i=0;i<L;i++){const d=+s[i],p=L-i-1;if(!d)continue;if(p===1)o+=(d===1?'':d===2?'ยี่':nm[d])+'สิบ';else if(p===0)o+=(d===1&&L>1?'เอ็ด':nm[d]);else o+=nm[d]+pl[p]}return o};
+ const conv=s=>{s=s.replace(/^0+/,'')||'0';if(s==='0')return '';let o='';while(s.length>6){o+=conv(s.slice(0,s.length-6))+'ล้าน';s=s.slice(-6)}return o+rd(s.replace(/^0+/,''))};
+ const [b,st]=n.toFixed(2).split('.');return (conv(b)||'ศูนย์')+'บาท'+(st==='00'?'ถ้วน':conv(st)+'สตางค์')}
+function bind(){document.querySelectorAll('[data-k]').forEach(e=>{e.value=J[e.dataset.k]??'';e.oninput=()=>{J[e.dataset.k]=e.value;render()}})}
+function setT(t){T=t;document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));$('t-'+t).classList.add('on');['QT','DN','BN','RC'].forEach(k=>$('x-'+k).style.display=k===t?'block':'none');$('curName').textContent='('+TY[t][0]+')';render()}
+function addItem(){J.items.push({d:'',q:1,u:'งาน',p:''});drawItems();render()}
+function delItem(i){J.items.splice(i,1);if(!J.items.length)J.items.push({d:'',q:1,u:'งาน',p:''});drawItems();render()}
+function upd(i,k,v){J.items[i][k]=v;render()}
+function drawItems(){$('items').innerHTML=J.items.map((it,i)=>`<div class="rounded-xl p-2 space-y-2 box"><input value="${esc(it.d)}" oninput="upd(${i},'d',this.value)" placeholder="รายการ" class="w-full p-2 border rounded-lg"><div class="grid grid-cols-[1fr_1fr_1.5fr_auto] gap-2"><input type="number" min="0" inputmode="decimal" value="${esc(it.q)}" oninput="upd(${i},'q',this.value)" class="p-2 border rounded-lg" aria-label="จำนวน"><input value="${esc(it.u)}" oninput="upd(${i},'u',this.value)" class="p-2 border rounded-lg" aria-label="หน่วย"><input type="number" min="0" inputmode="decimal" value="${esc(it.p)}" oninput="upd(${i},'p',this.value)" placeholder="ราคา/หน่วย" class="p-2 border rounded-lg"><button onclick="delItem(${i})" class="text-red-500 font-bold px-2" aria-label="ลบ">✕</button></div></div>`).join('')}
+function render(){const sub=J.items.reduce((s,i)=>s+(+i.q||0)*(+i.p||0),0),disc=Math.min(+J.disc||0,sub),tot=sub-disc,dn=T==='DN';
+ const used=J.items.filter(i=>i.d||+i.p),rows=used.map((i,n)=>`<tr class="border-b border-slate-200"><td class="py-2 text-center">${n+1}</td><td class="py-2 px-2">${esc(i.d)}</td><td class="text-center">${esc(i.q)}</td><td class="text-center">${esc(i.u)}</td>${dn?'':`<td class="text-right px-2">${fmt(i.p)}</td><td class="text-right px-2">${fmt((+i.q||0)*(+i.p||0))}</td>`}</tr>`);
+ while(rows.length<9)rows.push(`<tr class="border-b border-slate-100"><td class="py-2">&nbsp;</td><td></td><td></td><td></td>${dn?'':'<td></td><td></td>'}</tr>`);
+ const st={QT:`<b>ยืนราคา:</b> ${esc(J.valid||'-')} วัน`,DN:`<b>ผู้รับของ:</b> ${esc(J.recv||'-')}`,BN:`<b>ครบกำหนดชำระ:</b> ${thDate(J.due)||'-'}`,RC:`<b>ชำระโดย:</b> ${esc(J.payBy)}`}[T];
+ const sig={QT:['ผู้เสนอราคา','ลูกค้าอนุมัติ'],DN:['ผู้ส่งของ','ผู้รับของ'],BN:['ผู้วางบิล','ผู้รับวางบิล'],RC:['ผู้รับเงิน','ผู้จ่ายเงิน']}[T];
+ const col=dn?5:7;
+ $('paper').innerHTML=`<div class="flex justify-between items-start gap-4"><div class="flex gap-3 items-center"><div class="w-14 h-14 rounded-full pill flex items-center justify-center text-2xl font-extrabold">ช</div><div><p class="text-xl font-extrabold" style="color:var(--gd)">${SHOP.name}</p><p class="font-semibold">${SHOP.by}</p><p class="text-xs text-slate-600">${SHOP.addr}</p><p class="text-xs text-slate-600">โทร ${SHOP.tel}</p></div></div>
+ <div class="text-right"><span class="pill inline-block px-5 py-1.5 rounded-lg text-lg font-extrabold">${TY[T][0]}</span><p class="mt-2"><b>เลขที่:</b> ${esc(J.no)||'-'}</p><p><b>วันที่:</b> ${thDate(J.date)}</p></div></div>
+ <div class="grid grid-cols-[1.6fr_1fr] gap-3 mt-4"><div class="box p-3"><p class="font-bold" style="color:var(--g)">ข้อมูลลูกค้า / ผู้ใช้บริการ</p><p class="text-base font-semibold">${esc(J.cust)||'-'}</p><p class="text-xs">ที่อยู่: ${esc(J.addr)||'-'}</p><p class="text-xs">โทร: ${esc(J.tel)||'-'}</p>${J.site?`<p class="text-xs">งาน: ${esc(J.site)}</p>`:''}</div><div class="box p-3"><p class="font-bold" style="color:var(--g)">การติดต่อ</p><p class="text-xs mt-1">${st}</p></div></div>
+ <table class="w-full mt-4"><thead><tr class="th text-xs"><th class="py-2 rounded-tl-lg w-10">ลำดับ</th><th class="text-left px-2">รายการสินค้า / บริการ</th><th class="w-14">จำนวน</th><th class="w-14">หน่วย</th>${dn?'':'<th class="w-24 text-right px-2">ราคา/หน่วย</th><th class="w-28 text-right px-2 rounded-tr-lg">จำนวนเงิน</th>'}</tr></thead><tbody>${rows.join('')}</tbody></table>
+ <div class="flex gap-3 mt-3"><div class="flex-1 space-y-2"><div class="box p-3 min-h-[64px]"><b style="color:var(--g)">หมายเหตุ:</b> <span class="whitespace-pre-line text-xs">${esc(J.note)}</span></div>${dn?'':`<div class="box p-3"><b style="color:var(--g)">จำนวนเงินตัวอักษร:</b> <span class="text-xs">(${bahtText(tot)})</span></div>`}</div>
+ ${dn?'':`<div class="w-60"><div class="box p-3 space-y-1"><div class="flex justify-between"><span>รวมเป็นเงิน</span><span>${fmt(sub)}</span></div><div class="flex justify-between"><span>ส่วนลด</span><span>${fmt(disc)}</span></div></div><div class="pill rounded-lg p-3 mt-2 flex justify-between text-base font-extrabold"><span>ยอดสุทธิ</span><span>${fmt(tot)} บาท</span></div></div>`}</div>
+ <div class="grid grid-cols-2 gap-16 mt-auto pt-14 text-center text-xs">${sig.map((s,i)=>`<div><div class="border-b border-slate-400 h-6"></div><p class="mt-1">( ${i===0?'กัมพล เจนจุพร':'.................................'} )</p><p class="font-semibold">${s}</p><p>วันที่ ......../......../........</p></div>`).join('')}</div>`}
+function doPrint(){try{window.print()}catch(e){}toast('ถ้าไม่มีหน้าพิมพ์เด้ง ให้กดปุ่มแชร์ของ Safari แล้วเลือก "พิมพ์" หรือ "บันทึกเป็น PDF"')}
+function save(){const s=JSON.parse(JSON.stringify(J));if(!s.id){s.id='j'+Date.now();S.seq++}if(!s.no){s.no=nextNo();J.no=s.no;bind()}J.id=s.id;const i=S.docs.findIndex(d=>d.id===s.id);if(i>=0)S.docs[i]=s;else S.docs.unshift(s);if(persist())toast('บันทึกแล้ว');hist();render()}
+function hist(){$('cnt').textContent='('+S.docs.length+')';$('hist').innerHTML=S.docs.length?S.docs.map(d=>`<div class="flex items-center gap-2 border rounded-lg p-2"><button onclick="openJob('${d.id}')" class="flex-1 text-left"><p class="font-bold text-sm">${esc(d.no)} • ${esc(d.cust)||'ไม่ระบุลูกค้า'}</p><p class="text-xs text-slate-500">${thDate(d.date)}</p></button><button onclick="delJob('${d.id}')" class="text-red-500 text-sm px-2">ลบ</button></div>`).join(''):'<p class="text-sm text-slate-400">ยังไม่มีงานที่บันทึก</p>'}
+function openJob(id){const d=S.docs.find(x=>x.id===id);if(!d)return;J=JSON.parse(JSON.stringify(d));bind();drawItems();render();scrollTo({top:0,behavior:'smooth'})}
+function delJob(id){if(!confirm('ลบงานนี้?'))return;S.docs=S.docs.filter(d=>d.id!==id);if(J.id===id)J.id=null;persist();hist()}
+function newJob(){J=blank();J.no=nextNo();bind();drawItems();render()}
+function exportData(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='chaisit-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}catch(e){toast('ดาวน์โหลดไม่ได้ ลองเปิดด้วย Chrome/Safari')}}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.docs))throw 0;S=Object.assign({docs:[],seq:0},o);persist();hist();toast('กู้คืนแล้ว')}catch(x){toast('ไฟล์ไม่ถูกต้อง')}};r.readAsText(f)}
+(function(){try{const r=localStorage.getItem('chaisit_v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}J.no=nextNo();bind();drawItems();hist();setT('QT')})();
+</script>
+</body>
+</html>
